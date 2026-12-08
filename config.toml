@@ -1,0 +1,18 @@
+[data]
+provider = "alpaca"
+watchlist = ["SPY", "QQQ", "AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "META", "TSLA", "JPM"]
+start_date = "2024-01-01"
+end_date = "2024-01-31"
+
+[storage]
+data_dir = "data"
+catalog_dir = "data/catalog"
+actions_path = "data/corporate_actions.parquet"
+manifests_dir = "data/manifests"
+reports_dir = "data/reports"
+
+[backtest]
+initial_cash = "100000"
+commission_bps = "0"
+slippage_bps = "5"
+fill_timing = "next_open"

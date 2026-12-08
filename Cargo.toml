@@ -1,0 +1,35 @@
+[workspace]
+members = [
+  "crates/core",
+  "crates/market_data",
+  "crates/catalog_store",
+  "crates/backtest",
+  "crates/cli",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[workspace.dependencies]
+anyhow = "1.0.97"
+arrow = { version = "54.2.0", default-features = false, features = ["json"] }
+chrono = { version = "0.4.40", features = ["serde"] }
+clap = { version = "4.5.32", features = ["derive"] }
+dotenvy = "0.15.7"
+parquet = { version = "54.2.1", default-features = false, features = ["arrow"] }
+reqwest = { version = "0.12.14", default-features = false, features = ["json", "rustls-tls", "blocking"] }
+rust_decimal = { version = "1.36.0", features = ["serde"] }
+serde = { version = "1.0.219", features = ["derive"] }
+serde_json = "1.0.140"
+thiserror = "2.0.12"
+toml = "0.8.20"
+tracing = "0.1.41"
+tracing-subscriber = { version = "0.3.19", features = ["env-filter", "fmt"] }
+
+tradironi-core = { path = "crates/core" }
+tradironi-market-data = { path = "crates/market_data" }
+tradironi-catalog-store = { path = "crates/catalog_store" }
+tradironi-backtest = { path = "crates/backtest" }
