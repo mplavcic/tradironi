@@ -1,7 +1,6 @@
 use anyhow::{Context, Result};
 use chrono::Utc;
 use clap::{Parser, Subcommand};
-use rust_decimal::Decimal;
 use std::path::PathBuf;
 use tradironi_catalog_store::{catalog, corporate_actions, manifest};
 use tradironi_core::{config::load_dotenv, load_secrets, Config};
@@ -103,28 +102,39 @@ fn main() -> Result<()> {
             for sym in &cfg.data.watchlist {
                 let bars = catalog::read_bars(&cfg.storage.catalog_dir, sym)?;
                 if bars.is_empty() {
-                    return Err(anyhow::anyhow!("no bars in catalog for {sym}; run ingest first"));
+                    return Err(anyhow::anyhow!(
+                        "no bars in catalog for {sym}; run ingest first"
+                    ));
                 }
                 bars_by_symbol.push((sym.clone(), bars));
             }
             tracing::info!(symbols = bars_by_symbol.len(), "running backtest");
-            let report = tradironi_backtest::engine::run_buy_and_hold(tradironi_backtest::engine::BacktestInput {
-                config_path: &cli.config.display().to_string(),
-                manifest_path: manifest_path.map(|p| p.display().to_string()),
-                symbols: &cfg.data.watchlist,
-                start_date: cfg.data.start_date,
-                end_date: cfg.data.end_date,
-                initial_cash: cfg.backtest.initial_cash,
-                slippage_bps: cfg.backtest.slippage_bps,
-                commission_bps: cfg.backtest.commission_bps,
-                bars_by_symbol: &bars_by_symbol,
-                actions: &actions,
-            }).map_err(anyhow::Error::msg)?;
+            let report = tradironi_backtest::engine::run_buy_and_hold(
+                tradironi_backtest::engine::BacktestInput {
+                    config_path: &cli.config.display().to_string(),
+                    manifest_path: manifest_path.map(|p| p.display().to_string()),
+                    symbols: &cfg.data.watchlist,
+                    start_date: cfg.data.start_date,
+                    end_date: cfg.data.end_date,
+                    initial_cash: cfg.backtest.initial_cash,
+                    slippage_bps: cfg.backtest.slippage_bps,
+                    commission_bps: cfg.backtest.commission_bps,
+                    bars_by_symbol: &bars_by_symbol,
+                    actions: &actions,
+                },
+            )
+            .map_err(anyhow::Error::msg)?;
             std::fs::create_dir_all(&cfg.storage.reports_dir)?;
-            let out = cfg.storage.reports_dir.join(format!("{}.json", report.run_id));
+            let out = cfg
+                .storage
+                .reports_dir
+                .join(format!("{}.json", report.run_id));
             std::fs::write(&out, serde_json::to_vec_pretty(&report)?)?;
             println!("report: {}", out.display());
-            println!("total_return_pct={} max_drawdown_pct={} trades={}", report.total_return_pct, report.max_drawdown_pct, report.trade_count);
+            println!(
+                "total_return_pct={} max_drawdown_pct={} trades={}",
+                report.total_return_pct, report.max_drawdown_pct, report.trade_count
+            );
         }
         Command::Smoke => {
             println!("smoke: validate-config -> (requires network+secrets) ingest -> actions -> backtest");

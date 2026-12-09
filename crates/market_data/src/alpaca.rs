@@ -129,7 +129,8 @@ impl MarketDataProvider for AlpacaProvider {
             if let Some(bars) = resp.bars {
                 for b in bars {
                     let date = parse_date(&b.t)?;
-                    tradironi_core::calendar::validate_trading_day(date).map_err(ProviderError::Unexpected)?;
+                    tradironi_core::calendar::validate_trading_day(date)
+                        .map_err(ProviderError::Unexpected)?;
                     let session_close_utc = date.and_hms_opt(21, 0, 0).unwrap().and_utc();
                     out.push(RawBar {
                         symbol: Symbol::new(symbol),
@@ -169,7 +170,7 @@ impl MarketDataProvider for AlpacaProvider {
         let mut out = Vec::new();
         let mut page: Option<String> = None;
         loop {
-            let mut url = format!("{}/v1/corporate-actions?symbols={}&types=cash_dividends,forward_splits,reverse_splits&start={}&end={}&limit=1000",
+            let mut url = format!("{}/v1/corporate-actions?symbols={}&types=cash_dividend,forward_split,reverse_split&start={}&end={}&limit=1000",
                 self.data_base, symbol, start, end);
             if let Some(tok) = &page {
                 url.push_str("&page_token=");
